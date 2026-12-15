@@ -22,8 +22,11 @@
             <div class="wc-etransactions__changelog__popup__content__body">
                 <h3><?php echo sprintf( esc_html__( "What's new in version %s", 'wc-etransactions' ), esc_html(WC_ETRANSACTIONS_VERSION) ); ?></h3>
                 <ul>
-                    <li><?php esc_html_e( 'Fixed number days between installments payment', 'wc-etransactions' ) ?></li>
-                    <li><?php esc_html_e( 'Updated credit card logo', 'wc-etransactions' ) ?></li>
+                    <li><?php esc_html_e( 'Fixed IPN not processed when a minimum amount is set', 'wc-etransactions' ) ?></li>
+                    <li><?php esc_html_e( 'Fixed card payment disappearing from the block checkout', 'wc-etransactions' ) ?></li>
+                    <li><?php esc_html_e( 'Fixed instalment payment amount limits in the block checkout', 'wc-etransactions' ) ?></li>
+                    <li><?php esc_html_e( 'Fixed signature error on the payment page', 'wc-etransactions' ) ?></li>
+                    <li><?php esc_html_e( 'Improved payment return security', 'wc-etransactions' ) ?></li>
                 </ul>
             </div>
         </div>

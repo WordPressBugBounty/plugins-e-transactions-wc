@@ -5,7 +5,7 @@ Tags: Payment Gateway, Orders, woocommerce, e-commerce, payment, E-Transactions
 Requires at least: 5.0.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 3.0.11
+Stable tag: 3.0.12
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 4.0
@@ -69,6 +69,13 @@ Contact [Up2pay e-Transactions WordPress Support](mailto:support@e-transactions.
 6. Once successfully processed, the Payment transaction details appear in the order details
 
 == Changelog ==
+
+= 3.0.12 =
+- Fixed : IPN not processed when a minimum amount is set on a payment method
+- Fixed : card payment disappearing from the block checkout after a cart update
+- Fixed : instalment payment minimum and maximum amounts not applied in the block checkout
+- Fixed : signature error caused by stale payment request parameters
+- Security : platform signature verified on the payment return
 
 = 3.0.11 =
 - Fixed : number day between installments payment

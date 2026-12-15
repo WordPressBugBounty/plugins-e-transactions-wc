@@ -408,6 +408,22 @@ msgid ""
 "credited at every instalment."
 msgstr ""
 
+#: templates/admin/page-settings/changelog.php:26
+msgid "Fixed card payment disappearing from the block checkout"
+msgstr ""
+
+#: templates/admin/page-settings/changelog.php:27
+msgid "Fixed instalment payment amount limits in the block checkout"
+msgstr ""
+
+#: templates/admin/page-settings/changelog.php:25
+msgid "Fixed IPN not processed when a minimum amount is set"
+msgstr ""
+
+#: templates/admin/page-settings/changelog.php:28
+msgid "Fixed signature error on the payment page"
+msgstr ""
+
 #: classes/wc-etransactions-order.php:288
 #: classes/wc-etransactions-order.php:299
 #: classes/wc-etransactions-order.php:375
@@ -471,6 +487,10 @@ msgstr ""
 msgid "Immediate"
 msgstr ""
 
+#: templates/admin/page-settings/changelog.php:29
+msgid "Improved payment return security"
+msgstr ""
+
 #: classes/wc-etransactions-settings.php:342
 msgid "Inactive plugins"
 msgstr ""
@@ -485,6 +505,12 @@ msgstr ""
 
 #: templates/admin/page-settings/payment.php:210
 msgid "Integrated"
+msgstr ""
+
+#: payment-methods/wc-etransactions-abstract-gateway-instalments.php:109
+#: payment-methods/wc-etransactions-abstract-gateway.php:114
+#: payment-methods/wc-etransactions-abstract-gateway.php:133
+msgid "Invalid payment method."
 msgstr ""
 
 #: classes/helpers/wc-etransaction-order-manager.php:171

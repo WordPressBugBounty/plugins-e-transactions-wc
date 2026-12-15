@@ -89,11 +89,6 @@ class WC_Etransactions_Gateways {
 
         $wce_payment_tokens = array();
         $wce_methods        = array();
-        $cart_total 	    = 0;
-        $cart			    = WC()->cart;
-        if ( $cart ) {
-            $cart_total = (int) $cart->total;
-        }
 
         $checkout_page_id	= wc_get_page_id( 'checkout' );
         $current_page_id	= isset($_GET['post']) ? $_GET['post'] : 0;
@@ -142,10 +137,6 @@ class WC_Etransactions_Gateways {
                         continue;
                     }
 
-                    if ( $cart_total < $min_amount ) {
-                        continue;
-                    }
-
                     if ( $is_account_contract_access ) {
                         if ( !in_array($identifier,WC_Etransactions_Payment::PAYMENT_CONTRACTS_ACCESS) ) {
                             continue;
@@ -181,6 +172,7 @@ class WC_Etransactions_Gateways {
                                 'paiment_type'          => $default_data['paymentType'],
 								'type'			        => 'token',
 								'token'			        => $id_token,
+								'min_amount'	        => $min_amount,
 							);
 
 							$wce_payment_tokens[$gateway_id . $token_u_id]	= new WC_EStd_Gw($params);
@@ -197,6 +189,7 @@ class WC_Etransactions_Gateways {
                         'iframe'            => $force_redirect || $display_type !== 'iframe' ? '0' : '1',
                         'card_type'         => $default_data['cardType'],
                         'paiment_type'      => $default_data['paymentType'],
+                        'min_amount'        => $min_amount,
                     );
                     $wce_methods[] = new WC_EStd_Gw($params);
                 }
@@ -220,12 +213,6 @@ class WC_Etransactions_Gateways {
 
                 $min_amount = isset($instalment_data_in_db['minAmount']) ? $instalment_data_in_db['minAmount'] : $default_data['minAmount'];
                 $max_amount = isset($instalment_data_in_db['maxAmount']) ? $instalment_data_in_db['maxAmount'] : $default_data['maxAmount'];
-                $is_min     = $min_amount != 0 ? $cart_total >= $min_amount : true;
-				$is_max     = $max_amount != 0 ? $cart_total <= $max_amount : true;
-
-                if ( is_checkout() && ( !$is_min || !$is_max ) ) {
-                    continue;
-                }
 
                 $partial_payments       = $default_data['partialPayments'];
                 $method_id              = $partial_payments . 'x';
@@ -243,6 +230,8 @@ class WC_Etransactions_Gateways {
                     'days_between_payments' => isset($instalment_data_in_db['daysBetweenPayments']) ? $instalment_data_in_db['daysBetweenPayments'] : $default_data['daysBetweenPayments'],
                     'percents'              => isset($instalment_data_in_db['percents']) ? $instalment_data_in_db['percents'] : $default_data['percents'],
                     'partial_payments'      => $partial_payments,
+                    'min_amount'            => $min_amount,
+                    'max_amount'            => $max_amount,
                 );
                 $wce_methods[] = new WC_E3_Gw($params);
             }

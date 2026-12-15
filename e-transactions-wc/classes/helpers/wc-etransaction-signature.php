@@ -28,7 +28,7 @@ class WC_Etransactions_Signature {
             return false;
         }
 
-        if ($params['C'] == 'Visa Electron') {
+        if (($params['C'] ?? '') == 'Visa Electron') {
             $params = http_build_query($params, '', '&', PHP_QUERY_RFC3986);
         } else {
             $params = http_build_query($params, '', '&');

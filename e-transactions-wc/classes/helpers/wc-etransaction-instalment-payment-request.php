@@ -52,9 +52,22 @@ class WC_Etransactions_Instalment_Payment_Request extends WC_Etransactions_Abstr
         return false;
     }
     /**
-     * Check if payment is configured
+     * Build, sign and post the instalment payment parameter set to the platform.
+     *
+     * The parameter set is rebuilt from scratch on every call, so any parameter
+     * positioned through set_param() before the call is discarded.
+     *
+     * @return bool True when the platform answered an HTTP 200. False on a transport
+     *              error or a non-200 response.
      */
     public function send_request() {
+
+        // The gateway holding this object is a per-request singleton, so $this->params
+        // survives from one call to the next. A second woocommerce_receipt_* render
+        // (page builders such as Elementor render the content more than once) would
+        // otherwise sign a parameter set still carrying the previous PBX_HMAC, and any
+        // conditional parameter left over from the previous call.
+        $this->params = array();
 
         $config_class               = new WC_Etransactions_Config();
         $account_credentials        = $config_class->get_account_credentials();

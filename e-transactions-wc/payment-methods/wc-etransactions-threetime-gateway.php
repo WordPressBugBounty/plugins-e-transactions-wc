@@ -27,6 +27,8 @@ class WC_E3_Gw extends WC_Etransactions_Abstract_Gateway_Instalments {
             'days_between_payments' => '30',
             'percents'              => ['50', '50'],
             'partial_payments'      => '2',
+            'min_amount'            => '0',
+            'max_amount'            => '0',
         ));
 
         $this->id                   = 'etransactions_3x' . $params['sub_id'];

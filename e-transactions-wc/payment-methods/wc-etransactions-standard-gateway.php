@@ -30,6 +30,7 @@ class WC_EStd_Gw extends WC_Etransactions_Abstract_Gateway {
             'paiment_type'          => '',
             'type'                  => 'card',
             'token'                 => '',
+            'min_amount'            => '0',
         ));
 
         $this->id                   = 'etransactions_std' . $params['sub_id'];

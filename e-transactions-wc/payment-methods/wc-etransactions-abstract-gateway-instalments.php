@@ -56,11 +56,60 @@ abstract class WC_Etransactions_Abstract_Gateway_Instalments extends WC_Payment_
 		return $this->description;
 	}
 
+	/**
+	 * Check if the gateway is available for use.
+	 *
+	 * The gateway is always registered (IPN, admin and order lookups must find it even
+	 * without a loaded cart), so the configured minimum and maximum amounts are enforced
+	 * here instead: WooCommerce evaluates availability when it lists the gateways offered
+	 * for a cart or an order, i.e. once the amount to pay is known.
+	 *
+	 * @return bool
+	 */
+	public function is_available() {
+
+		if ( ! parent::is_available() ) {
+			return false;
+		}
+
+		// Same guard as the core max amount check: without a cart there is no amount to compare.
+		if ( WC()->cart && ! $this->is_amount_within_bounds( (float) $this->get_order_total() ) ) {
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Check an amount against the configured minimum and maximum amounts.
+	 *
+	 * @param float $total Amount to pay.
+	 * @return bool
+	 */
+	private function is_amount_within_bounds( $total ) {
+
+		// Stored as strings from settings, may be empty: anything non-numeric or 0 means no limit.
+		$min_amount = isset( $this->params['min_amount'] ) ? (float) $this->params['min_amount'] : 0.0;
+		$max_amount = isset( $this->params['max_amount'] ) ? (float) $this->params['max_amount'] : 0.0;
+
+		return ! ( ( $min_amount > 0 && $total < $min_amount ) || ( $max_amount > 0 && $total > $max_amount ) );
+	}
+
     /**
      * Process the payment
      */
     public function process_payment( $order_id ) {
         $order = wc_get_order( $order_id );
+
+		// is_available() may have been evaluated against the session cart instead of this order
+		// (e.g. Store API payment of an existing order), so the bounds are checked on the order itself.
+		if ( $order && ! $this->is_amount_within_bounds( (float) $order->get_total() ) ) {
+
+			wc_etransactions_add_log( __CLASS__ . ':' . __FUNCTION__ . ": order(" . $order_id . ") total(" . $order->get_total() . ") outside the configured amount bounds" );
+			wc_add_notice( esc_html__( 'Invalid payment method.', 'wc-etransactions' ), 'error' );
+
+			return array( 'result' => 'failure' );
+		}
 
 		$phone_number  = $order->get_billing_phone();
 
@@ -103,6 +152,15 @@ abstract class WC_Etransactions_Abstract_Gateway_Instalments extends WC_Payment_
         }
         
         $order = wc_get_order( $order_id );
+
+        // The payment method is saved on the order before process_payment() runs, so the order-pay
+        // page can reach this receipt even after a refusal: re-check the bounds before signing a request.
+        if ( ! $order || ! $this->is_amount_within_bounds( (float) $order->get_total() ) ) {
+            $message = __CLASS__ . ':' . __FUNCTION__ . ": order(" . $order_id . ") not payable: missing order or amount outside the configured bounds.";
+            wc_etransactions_add_log( $message );
+            echo $this->generate_error_message();
+            return;
+        }
 
         if ( !in_array( $order->get_currency(), WC_Etransactions_Config::RESTRICTED_CURRENCIES ) ) {
             $message = __CLASS__ . ':' . __FUNCTION__ . ": current currency not accepted.";
